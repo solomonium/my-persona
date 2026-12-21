@@ -71,7 +71,7 @@ The pattern starts with `^` and ends with `$`, so the whole line must match. Thi
 
 Reasons the bad lines failed: 2091 does not match the log format
 
-Example of a bad line: [paste one line from `head -n 5 out/errors.txt`]
+Example of a bad line: 2091 does not match the log format
 
 ## Schema on read vs schema on write
 The raw log file has no structure stored with it. It is just text, and the meaning of each part only exists when a program reads it with a pattern. That is schema on read: structure is decided when you read the data. In my Parquet output, every column has a fixed type (timestamp, small integer, big integer) that is checked as the data is written, and a row that doesn't fit is rejected. That is schema on write: structure is enforced when you save the data. I would prefer schema on read for raw data I don't understand yet, and schema on write for data analysts will query every day.
