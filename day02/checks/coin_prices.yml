@@ -1,0 +1,51 @@
+# Data quality checks for the coin_prices table made by crypto_etl.py
+# severity "critical" -> dq.py exits with code 1.  severity "warning" -> reported, exit code stays 0.
+dataset: coin_prices
+source:
+  type: sqlite
+  path: data/crypto.db
+  table: coin_prices
+
+checks:
+  # every row must say which coin it is
+  - column: id
+    type: not_null
+    severity: critical
+
+  - column: name
+    type: not_null
+    severity: critical
+
+  # the same coin must not appear twice in the same snapshot
+  - columns: [id, ingested_at]
+    type: unique
+    severity: critical
+
+  # prices should be positive and below a sane ceiling
+  - column: current_price
+    type: range
+    min: 0
+    max: 10000000
+    severity: warning
+
+  # some small coins have no market cap, so this is only a warning
+  - column: market_cap
+    type: not_null
+    severity: warning
+
+  # CoinGecko symbols are normally lowercase letters and digits
+  - column: symbol
+    type: regex_match
+    pattern: "^[a-z0-9]+$"
+    severity: warning
+
+  # snapshot times look like 2026-12-23T09:41Z
+  - column: ingested_at
+    type: regex_match
+    pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$'
+    severity: critical
+
+  # one snapshot should hold at least 100 coins
+  - type: row_count_min
+    value: 100
+    severity: critical

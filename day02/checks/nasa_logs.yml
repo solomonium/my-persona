@@ -1,0 +1,35 @@
+# Data quality checks for the Day 1 log parser output (out/clean.parquet)
+# This one uses the in_set check, which the coin_prices checks do not need.
+dataset: nasa_web_logs
+source:
+  type: parquet
+  path: out/clean.parquet
+
+checks:
+  - column: ip
+    type: not_null
+    severity: critical
+
+  - column: method
+    type: in_set
+    values: [GET, HEAD, POST]
+    severity: warning
+
+  - column: status
+    type: in_set
+    values: [200, 302, 304, 400, 401, 403, 404, 500, 501, 503]
+    severity: warning
+
+  - column: bytes
+    type: range
+    min: 0
+    severity: warning
+
+  - column: path
+    type: regex_match
+    pattern: "^/"
+    severity: warning
+
+  - type: row_count_min
+    value: 1000
+    severity: critical
